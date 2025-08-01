@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza & Bread Formula Lookup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .recipe-header {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .recipe-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .recipe-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .recipe-content {
+            padding: 20px;
+        }
+
+        .serving-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .serving-tab {
+            flex: 1;
+            padding: 8px 12px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .serving-tab.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .serving-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .ingredients-list {
+            display: none;
+        }
+
+        .ingredients-list.active {
+            display: block;
+        }
+
+        .ingredient-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ingredient-row:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .ingredient-amount {
+            font-weight: bold;
+            color: #e74c3c;
+            background: #ffeaa7;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        .recipe-notes {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .recipe-notes h4 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .recipe-notes p {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-results h3 {
+            margin-bottom: 10px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .recipes-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .search-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍕 Pizza & Bread Formulas</h1>
+            <p>Your comprehensive collection of tested recipes</p>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search recipes (pizza, ny style, cracker, etc.)..." id="searchInput">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+
+        <div class="recipes-grid" id="recipesGrid">
+            <!-- Pizza Oven Recipe -->
+            <div class="recipe-card" data-keywords="pizza oven wood fired high temp">
+                <div class="recipe-header">
+                    <div class="recipe-title">Pizza Oven</div>
+                    <div class="recipe-subtitle">High Temperature Wood-Fired</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">2 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">3 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 2)">4 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 3)">5 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">333g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1.3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (cold)</span><span class="ingredient-amount">206g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">7.3g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">500g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (cold)</span><span class="ingredient-amount">310g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">11g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">666g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2.7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (cold)</span><span class="ingredient-amount">413g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">14.7g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">832g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">3.3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (cold)</span><span class="ingredient-amount">516g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">18.3g</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Instructions:</h4>
+                        <p>Use food processor, autolyse 20 minutes before adding salt. Makes 275g balls. Goal temp: very high heat wood-fired oven.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tavern Style Pizza -->
+            <div class="recipe-card" data-keywords="tavern style thin crust chicago">
+                <div class="recipe-header">
+                    <div class="recipe-title">Tavern Style Pizza</div>
+                    <div class="recipe-subtitle">Thin Crust Chicago Style</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">2 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">343g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Cornmeal</span><span class="ingredient-amount">12g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">3.4g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">3.4g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Cold Water</span><span class="ingredient-amount">175g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">28g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kenji Version Tavern Style -->
+            <div class="recipe-card" data-keywords="kenji version tavern style thin crust chicago">
+                <div class="recipe-header">
+                    <div class="recipe-title">Kenji Version Tavern Style</div>
+                    <div class="recipe-subtitle">Kenji's Take on Tavern Style</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">2 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">515g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">0g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">0g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">0g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Cold Water</span><span class="ingredient-amount">0g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">0g</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Note:</h4>
+                        <p>This appears to be Kenji's variation. Some ingredients may need to be added - check original source.</p>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Turoni's Style -->
+            <div class="recipe-card" data-keywords="turoni evansville local pizza">
+                <div class="recipe-header">
+                    <div class="recipe-title">Turoni's Style</div>
+                    <div class="recipe-subtitle">Local Evansville Favorite</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">1 Pizza</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">2 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 2)">3 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">180g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Ghee</span><span class="ingredient-amount">7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">77g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">360g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">6g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">6g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Ghee</span><span class="ingredient-amount">14g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">155g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">4g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">540g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">9g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">9g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Ghee</span><span class="ingredient-amount">22g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">232g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">6g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neo Pizza -->
+            <div class="recipe-card" data-keywords="neo neapolitan pizza modern">
+                <div class="recipe-header">
+                    <div class="recipe-title">Neo Pizza</div>
+                    <div class="recipe-subtitle">Modern Neapolitan Style</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">1 Pizza</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">2 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 2)">3 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 3)">4 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">150g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">98g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">3g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">300g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">6g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">6g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">195g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">6g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">450g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">9g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">9g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">293g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">9g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">600g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">12g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">12g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">390g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">12g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cracker Crust -->
+            <div class="recipe-card" data-keywords="cracker crust thin crispy pizza">
+                <div class="recipe-header">
+                    <div class="recipe-title">Cracker Crust Pizza</div>
+                    <div class="recipe-subtitle">Ultra-Thin & Crispy</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">1 Pizza</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">2 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 2)">3 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 3)">4 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">225g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">101g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">18g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">450g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">203g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">36g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">675g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">10g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">10g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">304g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">54g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Flour</span><span class="ingredient-amount">900g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">14g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">14g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">405g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">72g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Whole Wheat Cracker -->
+            <div class="recipe-card" data-keywords="whole wheat cracker no yeast healthy">
+                <div class="recipe-header">
+                    <div class="recipe-title">Whole Wheat Cracker</div>
+                    <div class="recipe-subtitle">No Yeast • Healthy</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">1 Batch</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">2 Batches</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Wheat Flour</span><span class="ingredient-amount">135g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Garlic</span><span class="ingredient-amount">1/4 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Italian Seasoning</span><span class="ingredient-amount">1/2 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Baking Powder</span><span class="ingredient-amount">1/4 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (warm)</span><span class="ingredient-amount">85g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Olive Oil</span><span class="ingredient-amount">22g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Honey</span><span class="ingredient-amount">2g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Wheat Flour</span><span class="ingredient-amount">270g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Garlic</span><span class="ingredient-amount">1/2 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Italian Seasoning</span><span class="ingredient-amount">1 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Baking Powder</span><span class="ingredient-amount">1/2 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (warm)</span><span class="ingredient-amount">170g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Olive Oil</span><span class="ingredient-amount">43g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Honey</span><span class="ingredient-amount">4g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detroit Style -->
+            <div class="recipe-card" data-keywords="detroit style square pan pizza">
+                <div class="recipe-header">
+                    <div class="recipe-title">Detroit Style Pizza</div>
+                    <div class="recipe-subtitle">Square Pan • Crispy Edges</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">Original</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">Smaller</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">300g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">5g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">9g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">220g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">270g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">5g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">8g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">198g</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Instructions:</h4>
+                        <p>2 hours rise - Oil pan - 30 minutes - Bake at 550°F. Kenji's method with water adjustment.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pizza Hut 6" Style -->
+            <div class="recipe-card" data-keywords="pizza hut personal pan small 6 inch">
+                <div class="recipe-header">
+                    <div class="recipe-title">Pizza Hut 6" Style</div>
+                    <div class="recipe-subtitle">Personal Pan Pizza (4 pizzas)</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">AP Flour</span><span class="ingredient-amount">330g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Dry Milk</span><span class="ingredient-amount">40g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">8g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">5g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">17g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">219g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pizza Porta Style -->
+            <div class="recipe-card" data-keywords="pizza porta 500 600 degree oven">
+                <div class="recipe-header">
+                    <div class="recipe-title">Pizza Porta Style</div>
+                    <div class="recipe-subtitle">500-600°F Oven</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">5 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">4 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 2)">3 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">680g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">14g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">12g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">3g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">442g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Olive Oil</span><span class="ingredient-amount">14g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">544g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">11g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">10g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">354g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Olive Oil</span><span class="ingredient-amount">11g</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">408g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">8g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">2g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">265g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Olive Oil</span><span class="ingredient-amount">8g</span></div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Papa John's Clone -->
+            <div class="recipe-card" data-keywords="papa johns clone ny style pizza starter">
+                <div class="recipe-header">
+                    <div class="recipe-title">Papa John's Clone</div>
+                    <div class="recipe-subtitle">NY Style with Starter Base</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Starter</span><span class="ingredient-amount">75g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Flour to Add</span><span class="ingredient-amount">290g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water to Add</span><span class="ingredient-amount">165g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar (2%)</span><span class="ingredient-amount">6.6g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt (2%)</span><span class="ingredient-amount">7g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Oil</span><span class="ingredient-amount">10g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">ADY (Active Dry Yeast)</span><span class="ingredient-amount">3.3g</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Method:</h4>
+                        <p>Target hydration: 64%. Total flour: 327.5g (37.5g in starter + 290g added). Sugar and salt calculated at 2% baker's percentage. Add DMP 1 tsp. Bake at 450-475°F for 14" NY style (start on perforated pan).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dan Richer Style -->
+            <div class="recipe-card" data-keywords="dan richer razza pizza chef">
+                <div class="recipe-header">
+                    <div class="recipe-title">Dan Richer Style</div>
+                    <div class="recipe-subtitle">Razza Pizza Chef Method</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="serving-tabs">
+                        <button class="serving-tab active" onclick="showServing(this, 0)">7 Pizzas</button>
+                        <button class="serving-tab" onclick="showServing(this, 1)">2 Pizzas</button>
+                    </div>
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">1000g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">5g (0.5%)</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">750g (75%)</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">20g (2%)</span></div>
+                    </div>
+                    <div class="ingredients-list">
+                        <div class="ingredient-row"><span class="ingredient-name">Bread Flour</span><span class="ingredient-amount">286g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1.4g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">214g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">6g</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>3-Day Process:</h4>
+                        <p>Day 1: 85% water, autolyse 20 min, add salt, slowly add remaining water. 3x stretch/fold every 30 min for 2 hrs, refrigerate overnight.<br>
+                        Day 2 AM: 1x stretch and fold<br>
+                        Day 2 PM: Divide, add to containers, refrigerate overnight<br>
+                        Day 3: Remove 2-3 hrs before cooking</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sourdough Pizza -->
+            <div class="recipe-card" data-keywords="sourdough pizza starter wild yeast">
+                <div class="recipe-header">
+                    <div class="recipe-title">Sourdough Pizza</div>
+                    <div class="recipe-subtitle">Wild Yeast Starter</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">00 Flour</span><span class="ingredient-amount">591g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sourdough Starter</span><span class="ingredient-amount">120g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">383g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">2.5 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">1.25 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1.5 tsp</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Sourdough Method:</h4>
+                        <p>Target hydration: 64%. Use 15-30% starter ratio. Combine starter method with traditional yeast for reliability.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neapolitan for Home Oven -->
+            <div class="recipe-card" data-keywords="neapolitan home oven 550 degrees">
+                <div class="recipe-header">
+                    <div class="recipe-title">Neapolitan for Home Oven</div>
+                    <div class="recipe-subtitle">550°F Adaptation</div>
+                </div>
+                <div class="recipe-content">
+                    <div class="ingredients-list active">
+                        <div class="ingredient-row"><span class="ingredient-name">00 Flour (paste)</span><span class="ingredient-amount">16g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water (paste)</span><span class="ingredient-amount">79g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">AP Flour</span><span class="ingredient-amount">600g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Water</span><span class="ingredient-amount">383g</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Salt</span><span class="ingredient-amount">2.5 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Sugar</span><span class="ingredient-amount">1.25 tsp</span></div>
+                        <div class="ingredient-row"><span class="ingredient-name">Yeast</span><span class="ingredient-amount">1.5 tsp</span></div>
+                    </div>
+                    <div class="recipe-notes">
+                        <h4>Note:</h4>
+                        <p>Creates flour paste for better texture in lower temperature home ovens. Total weight: 1074g</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No recipes found</h3>
+            <p>Try searching for "pizza", "ny style", "detroit", "cracker", or other recipe names</p>
+        </div>
+    </div>
+
+    <script>
+        function showServing(button, index) {
+            const card = button.closest('.recipe-card');
+            const tabs = card.querySelectorAll('.serving-tab');
+            const lists = card.querySelectorAll('.ingredients-list');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            lists.forEach(list => list.classList.remove('active'));
+            
+            button.classList.add('active');
+            lists[index].classList.add('active');
+        }
+
+        function searchRecipes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.recipe-card');
+            const noResults = document.getElementById('noResults');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const title = card.querySelector('.recipe-title').textContent.toLowerCase();
+                const subtitle = card.querySelector('.recipe-subtitle').textContent.toLowerCase();
+                
+                if (keywords.includes(searchTerm) || title.includes(searchTerm) || subtitle.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', searchRecipes);
+        
+        // Initialize with all recipes visible
+        searchRecipes();
+    </script>
+</body>
+</html>
